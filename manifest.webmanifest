@@ -1,0 +1,45 @@
+{
+  "name": "羊蹄山之魂 · 全收集互动地图",
+  "short_name": "羊蹄山之魂",
+  "description": "《羊蹄山之魂》全收集互动地图离线版：858 个点位、39 个分类、完整地图瓦片，可离线使用。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "browser"],
+  "orientation": "any",
+  "background_color": "#0b0a09",
+  "theme_color": "#16130f",
+  "categories": ["games", "utilities", "reference"],
+  "icons": [
+    {
+      "src": "assets/pwa/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/pwa/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/pwa/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "只看未收集",
+      "short_name": "未收集",
+      "description": "打开地图并只显示还没收集的点位",
+      "url": "./index.html?filter=undone",
+      "icons": [{ "src": "assets/pwa/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

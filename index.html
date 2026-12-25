@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>羊蹄山之魂 · 全收集互动地图（离线版）</title>
+<meta name="theme-color" content="#16130f">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/pwa/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="羊蹄山之魂">
+<meta name="description" content="羊蹄山之魂全收集互动地图离线版，收录铠甲、护身符、武器、亡者之柱、击竹、神社、狼穴、阿伊努物品、斋藤密信、隐藏神龛等全部点位">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161411'/%3E%3Cpath d='M16 6l3 7 7 .6-5.4 4.6 1.6 6.8L16 21l-6.2 4 1.6-6.8L6 13.6l7-.6z' fill='%23D6992F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M16 3l3.4 8.4 9 .7-6.9 5.9 2.1 8.7L16 21.9 8.4 26.7l2.1-8.7L3.6 12.1l9-.7z"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>羊蹄山之魂</h1>
+        <p>全收集互动地图 · 离线版</p>
+      </div>
+    </header>
+
+    <div class="overall">
+      <div class="overall-row">
+        <span class="overall-label">收集进度</span>
+        <span class="overall-value"><b id="done-count">0</b> / <span id="total-count">0</span></span>
+      </div>
+      <div class="bar"><i id="overall-bar"></i></div>
+    </div>
+
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="搜索点位，如 松前城、铠甲…" autocomplete="off">
+      <button id="search-clear" class="search-clear" hidden aria-label="清空搜索">×</button>
+      <ul id="search-results" class="search-results" hidden></ul>
+    </div>
+
+    <div class="filter-bar">
+      <button id="btn-all" class="ghost-btn">全选</button>
+      <button id="btn-none" class="ghost-btn">全不选</button>
+      <label class="switch" title="只显示尚未收集的点位">
+        <input type="checkbox" id="only-undone">
+        <span>只看未收集</span>
+      </label>
+    </div>
+
+    <div class="groups" id="groups"></div>
+
+    <footer class="sidebar-foot">
+      <p class="foot-meta">共 <b id="foot-count">0</b> 个点位 · 数据更新于 <span id="foot-date">—</span></p>
+      <p>地图瓦片与点位数据 © 游民星空 gamersky.com<br>仅供个人离线查阅，请勿二次分发。</p>
+      <p class="pwa-line" id="pwa-line">
+        <span class="pwa-dot" aria-hidden="true"></span>
+        <span id="pwa-status">离线缓存未启用</span>
+        <button id="pwa-install" class="install-btn" hidden>添加到桌面</button>
+      </p>
+      <button id="btn-reset" class="link-btn">清空收集记录</button>
+    </footer>
+  </aside>
+
+  <main class="map-wrap">
+    <div id="map"></div>
+
+    <button id="sidebar-toggle" class="fab" aria-label="展开/收起侧栏">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+
+    <div class="zoom-box">
+      <button id="zoom-in" aria-label="放大">＋</button>
+      <button id="zoom-out" aria-label="缩小">－</button>
+      <button id="zoom-reset" aria-label="复位">⟲</button>
+    </div>
+
+    <div id="detail" class="detail" hidden>
+      <button id="detail-close" class="detail-close" aria-label="关闭">×</button>
+      <div class="detail-head">
+        <img id="detail-icon" alt="">
+        <div>
+          <h2 id="detail-name"></h2>
+          <p id="detail-cat" class="detail-cat"></p>
+        </div>
+      </div>
+      <div id="detail-desc" class="detail-desc"></div>
+      <div class="detail-foot">
+        <button id="detail-toggle" class="primary-btn">标记为已收集</button>
+        <span id="detail-meta" class="detail-meta"></span>
+      </div>
+    </div>
+
+    <div class="hint" id="hint">滚轮缩放 · 拖拽平移 · 点击图标查看详情</div>
+  </main>
+</div>
+
+<script src="assets/leaflet/leaflet.js"></script>
+<script src="data/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/pwa.js"></script>
+</body>
+</html>
