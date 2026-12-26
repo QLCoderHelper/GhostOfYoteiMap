@@ -7,7 +7,7 @@
 
 // BUILD 由 tools/build_pwa.py 自动改写：站点内容一变，缓存版本就跟着变，
 // 用户下次联网打开时会自动拉取新缓存。
-const BUILD = '10dc3271f2';
+const BUILD = '487739702d';
 const CACHE = `goy-precache-${BUILD}`;
 const PRECACHE_LIST = 'data/precache.json';
 

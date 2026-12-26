@@ -86,6 +86,16 @@
     });
   }
 
-  if (document.readyState === 'complete') register();
-  else window.addEventListener('load', register);
+  // 首次访问时 Service Worker 要连着下载 1517 个文件（1422 块瓦片 + 站点自身），
+  // 会和正在看的瓦片抢带宽和 CPU。放到空闲时再开始，最多延后 3 秒。
+  function scheduleRegister() {
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(register, { timeout: 3000 });
+    } else {
+      setTimeout(register, 2500);
+    }
+  }
+
+  if (document.readyState === 'complete') scheduleRegister();
+  else window.addEventListener('load', scheduleRegister);
 })();

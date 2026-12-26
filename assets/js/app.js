@@ -59,6 +59,9 @@
     maxBoundsViscosity: 0.9,
     zoomSnap: 0.5,
     fadeAnimation: false,
+    // 858 个 divIcon 一起做缩放动画代价很高（弱显卡上会明显掉帧），
+    // 交给浏览器在 zoomend 时一次性重排更稳。
+    markerZoomAnimation: false,
     zoomDelta: 0.5,
     wheelPxPerZoomLevel: 110,
     worldCopyJump: false,
@@ -73,7 +76,10 @@
     tileSize: 256,
     noWrap: true,
     bounds: MAP_BOUNDS,
-    keepBuffer: 3,
+    keepBuffer: 2,
+    // 缩放动画过程中不再加载/解码新层级的瓦片，等 zoomend 再补，
+    // 避免一滚轮下去几百张 JPEG 同时解码把主线程顶住。
+    updateWhenZooming: false,
     errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
   }).addTo(map);
 
@@ -383,6 +389,7 @@
     // 兜底：若动画没有把我们带到目标（个别环境会冻结动画），直接瞬移过去
     setTimeout(function () {
       if (current !== lm) return;
+      if (map._animatingZoom) recoverFromStuckAnim();
       var c = map.getCenter();
       if (Math.abs(c.lat - lm.y) > 0.002 || Math.abs(c.lng - lm.x) > 0.002) {
         map.setView([lm.y, lm.x], targetZoom, { animate: false });
@@ -451,6 +458,51 @@
     updateCounts();
   });
 
+  /* ---------------- 动画自愈 ----------------
+   * Leaflet 的缩放动画靠 CSS transition 收尾：transitionend 没来，
+   * 它就一直认为"我正在动画中"（_animatingZoom = true），
+   * 之后所有缩放、拖动、双击都会被忽略 —— 表现就是"整体卡住"。
+   * 后台标签页、省电模式、部分内嵌浏览器（rAF / transition 被冻结）
+   * 都会让 transitionend 永远不到。这里加看门狗，超时就替 Leaflet 收尾。
+   */
+  var zoomGuard = null;
+  var panGuard = null;
+
+  function clearGuards() {
+    if (zoomGuard) { clearTimeout(zoomGuard); zoomGuard = null; }
+    if (panGuard) { clearTimeout(panGuard); panGuard = null; }
+  }
+
+  function recoverFromStuckAnim() {
+    if (map._animatingZoom) {
+      // 调用 Leaflet 自己的"过渡结束"回调，把视图落到目标缩放
+      try { map._onZoomTransitionEnd(); } catch (e) {}
+    }
+    if (map._panAnim && map._panAnim._inProgress) {
+      try { map._panAnim._stop(); } catch (e) {}
+    }
+  }
+
+  map.on('zoomstart', function () {
+    if (zoomGuard) clearTimeout(zoomGuard);
+    zoomGuard = setTimeout(function () {
+      zoomGuard = null;
+      if (map._animatingZoom) recoverFromStuckAnim();
+    }, 1000);
+  });
+
+  map.on('movestart', function () {
+    if (panGuard) clearTimeout(panGuard);
+    panGuard = setTimeout(function () {
+      panGuard = null;
+      if (map._panAnim && map._panAnim._inProgress) {
+        try { map._panAnim._stop(); } catch (e) {}
+      }
+    }, 2000);
+  });
+
+  map.on('zoomend moveend', clearGuards);
+
   /* ---------------- 视图控制 ---------------- */
   document.getElementById('zoom-in').addEventListener('click', function () { map.zoomIn(0.5); });
   document.getElementById('zoom-out').addEventListener('click', function () { map.zoomOut(0.5); });
@@ -499,5 +551,5 @@
   }, 7000);
 
   // 便于调试
-  window.GOY = { map: map, state: state, landmarks: landmarks };
+  window.GOY = { map: map, state: state, landmarks: landmarks, recover: recoverFromStuckAnim };
 })();

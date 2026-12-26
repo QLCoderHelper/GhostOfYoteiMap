@@ -167,16 +167,24 @@ html, body {
 .leaflet-control-attribution { display: none; }
 
 .goy-marker { background: none; border: 0; }
+/* 858 个点位同时在场：基础态刻意不用 filter/transition，
+ * 只有悬停和选中这两个"至多各一个"的元素才加投影与过渡，
+ * 否则每次缩放都要重栅格化近千层带模糊的图层，弱显卡上会明显掉帧。 */
 .goy-marker img {
   width: 30px; height: 30px; object-fit: contain; display: block;
   transform: scale(var(--ms, 1));
   transform-origin: 50% 50%;
+}
+.goy-marker:hover img {
+  transform: scale(calc(var(--ms, 1) * 1.18));
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .75));
   transition: transform .12s;
 }
-.goy-marker:hover img { transform: scale(calc(var(--ms, 1) * 1.18)); }
-.goy-marker.is-done img { opacity: .42; filter: grayscale(.55) drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
-.goy-marker.is-active img { transform: scale(calc(var(--ms, 1) * 1.28)); }
+.goy-marker.is-done img { opacity: .42; filter: grayscale(.55); }
+.goy-marker.is-active img {
+  transform: scale(calc(var(--ms, 1) * 1.28));
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .75));
+}
 .goy-marker.is-active::after {
   content: ''; position: absolute; inset: -5px; border-radius: 50%;
   border: 2px solid var(--gold);
